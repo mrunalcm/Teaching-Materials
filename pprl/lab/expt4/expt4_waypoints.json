@@ -1,0 +1,69 @@
+{
+  "cell_size": 1.0,
+  "start_pose_world": [
+    2.0,
+    -27.0,
+    1.5707963267948966
+  ],
+  "waypoints_world": [
+    [
+      2.0,
+      -27.0
+    ],
+    [
+      2.0,
+      -15.0
+    ],
+    [
+      13.0,
+      -14.0
+    ],
+    [
+      13.0,
+      -9.0
+    ],
+    [
+      24.0,
+      -8.0
+    ],
+    [
+      24.0,
+      -3.0
+    ],
+    [
+      37.0,
+      -2.0
+    ]
+  ],
+  "waypoints_cells": [
+    [
+      27,
+      2
+    ],
+    [
+      15,
+      2
+    ],
+    [
+      14,
+      13
+    ],
+    [
+      9,
+      13
+    ],
+    [
+      8,
+      24
+    ],
+    [
+      3,
+      24
+    ],
+    [
+      2,
+      37
+    ]
+  ],
+  "note": "DiffDrive odometry starts at the robot's spawn pose; the follower converts world -> odom frame."
+}

@@ -1,0 +1,251 @@
+<?xml version="1.0" ?>
+<!--
+Experiment 3 - Task 1: actor moving clockwise with correct speed and facing direction.
+Run:  ign gazebo -r expt3_actor_clockwise.sdf
+(The first run downloads the actor mesh from Gazebo Fuel, so the PC needs internet.)
+-->
+<sdf version="1.8">
+  <world name="actor_world">
+
+    <!-- Physics: step size and real-time factor. Gazebo Fortress uses the DART engine by default. -->
+    <physics name="1ms" type="ignored">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+    <gravity>0 0 -9.81</gravity>
+
+    <!-- World systems (server-side plugins) -->
+    <plugin filename="ignition-gazebo-physics-system" name="ignition::gazebo::systems::Physics"/>
+    <plugin filename="ignition-gazebo-user-commands-system" name="ignition::gazebo::systems::UserCommands"/>
+    <plugin filename="ignition-gazebo-scene-broadcaster-system" name="ignition::gazebo::systems::SceneBroadcaster"/>
+
+    <!-- ===================== GUI ===================== -->
+    <gui fullscreen="0">
+      <!-- 3D scene -->
+      <plugin filename="MinimalScene" name="3D View">
+        <ignition-gui>
+          <title>3D View</title>
+          <property type="bool" key="showTitleBar">false</property>
+          <property type="string" key="state">docked</property>
+        </ignition-gui>
+        <engine>ogre2</engine>
+        <scene>scene</scene>
+        <ambient_light>0.4 0.4 0.4</ambient_light>
+        <background_color>0.8 0.8 0.8</background_color>
+        <camera_pose>-5 4 8 0 0.75 -0.6</camera_pose>
+      </plugin>
+      <!-- Plugins that add functionality to the 3D scene -->
+      <plugin filename="GzSceneManager" name="Scene Manager">
+        <ignition-gui>
+          <property key="resizable" type="bool">false</property>
+          <property key="width" type="double">5</property>
+          <property key="height" type="double">5</property>
+          <property key="state" type="string">floating</property>
+          <property key="showTitleBar" type="bool">false</property>
+        </ignition-gui>
+      </plugin>
+      <plugin filename="InteractiveViewControl" name="Interactive view control">
+        <ignition-gui>
+          <property key="resizable" type="bool">false</property>
+          <property key="width" type="double">5</property>
+          <property key="height" type="double">5</property>
+          <property key="state" type="string">floating</property>
+          <property key="showTitleBar" type="bool">false</property>
+        </ignition-gui>
+      </plugin>
+      <plugin filename="CameraTracking" name="Camera Tracking">
+        <ignition-gui>
+          <property key="resizable" type="bool">false</property>
+          <property key="width" type="double">5</property>
+          <property key="height" type="double">5</property>
+          <property key="state" type="string">floating</property>
+          <property key="showTitleBar" type="bool">false</property>
+        </ignition-gui>
+      </plugin>
+      <plugin filename="SelectEntities" name="Select Entities">
+        <ignition-gui>
+          <property key="resizable" type="bool">false</property>
+          <property key="width" type="double">5</property>
+          <property key="height" type="double">5</property>
+          <property key="state" type="string">floating</property>
+          <property key="showTitleBar" type="bool">false</property>
+        </ignition-gui>
+      </plugin>
+      <plugin filename="Spawn" name="Spawn Entities">
+        <ignition-gui>
+          <property key="resizable" type="bool">false</property>
+          <property key="width" type="double">5</property>
+          <property key="height" type="double">5</property>
+          <property key="state" type="string">floating</property>
+          <property key="showTitleBar" type="bool">false</property>
+        </ignition-gui>
+      </plugin>
+      <plugin filename="EntityContextMenuPlugin" name="Entity context menu">
+        <ignition-gui>
+          <property key="state" type="string">floating</property>
+          <property key="width" type="double">5</property>
+          <property key="height" type="double">5</property>
+          <property key="showTitleBar" type="bool">false</property>
+        </ignition-gui>
+      </plugin>
+      <!-- World control (play / pause / step) -->
+      <plugin filename="WorldControl" name="World control">
+        <ignition-gui>
+          <title>World control</title>
+          <property type="bool" key="showTitleBar">false</property>
+          <property type="bool" key="resizable">false</property>
+          <property type="double" key="height">72</property>
+          <property type="double" key="width">121</property>
+          <property type="double" key="z">1</property>
+          <property type="string" key="state">floating</property>
+          <anchors target="3D View">
+            <line own="left" target="left"/>
+            <line own="bottom" target="bottom"/>
+          </anchors>
+        </ignition-gui>
+        <play_pause>true</play_pause>
+        <step>true</step>
+        <start_paused>true</start_paused>
+        <service>/world/actor_world/control</service>
+        <stats_topic>/world/actor_world/stats</stats_topic>
+      </plugin>
+      <!-- World statistics (sim time, real time, RTF, iterations) -->
+      <plugin filename="WorldStats" name="World stats">
+        <ignition-gui>
+          <title>World stats</title>
+          <property type="bool" key="showTitleBar">false</property>
+          <property type="bool" key="resizable">false</property>
+          <property type="double" key="height">110</property>
+          <property type="double" key="width">290</property>
+          <property type="double" key="z">1</property>
+          <property type="string" key="state">floating</property>
+          <anchors target="3D View">
+            <line own="right" target="right"/>
+            <line own="bottom" target="bottom"/>
+          </anchors>
+        </ignition-gui>
+        <sim_time>true</sim_time>
+        <real_time>true</real_time>
+        <real_time_factor>true</real_time_factor>
+        <iterations>true</iterations>
+        <topic>/world/actor_world/stats</topic>
+      </plugin>
+      <!-- Entity tree (all models, links, joints, sensors) -->
+      <plugin filename="EntityTree" name="Entity tree">
+        <ignition-gui>
+          <property type="string" key="state">docked</property>
+        </ignition-gui>
+      </plugin>
+
+      <!-- Insert shapes / lights, transform tools and the component inspector -->
+      <plugin filename="Shapes" name="Shapes">
+        <ignition-gui>
+          <property key="resizable" type="bool">false</property>
+          <property key="x" type="double">0</property>
+          <property key="y" type="double">0</property>
+          <property key="width" type="double">250</property>
+          <property key="height" type="double">50</property>
+          <property key="state" type="string">floating</property>
+          <property key="showTitleBar" type="bool">false</property>
+          <property key="cardBackground" type="string">#666666</property>
+        </ignition-gui>
+      </plugin>
+      <plugin filename="TransformControl" name="Transform control">
+        <ignition-gui>
+          <property key="resizable" type="bool">false</property>
+          <property key="x" type="double">250</property>
+          <property key="y" type="double">0</property>
+          <property key="width" type="double">105</property>
+          <property key="height" type="double">50</property>
+          <property key="state" type="string">floating</property>
+          <property key="showTitleBar" type="bool">false</property>
+          <property key="cardBackground" type="string">#666666</property>
+        </ignition-gui>
+      </plugin>
+      <plugin filename="ComponentInspector" name="Component inspector">
+        <ignition-gui>
+          <property type="string" key="state">docked</property>
+        </ignition-gui>
+      </plugin>
+    </gui>
+
+    <light type="directional" name="sun">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>0.8 0.8 0.8 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <attenuation>
+        <range>1000</range>
+        <constant>0.9</constant>
+        <linear>0.01</linear>
+        <quadratic>0.001</quadratic>
+      </attenuation>
+      <direction>-0.5 0.1 -0.9</direction>
+    </light>
+
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry><plane><normal>0 0 1</normal><size>100 100</size></plane></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><plane><normal>0 0 1</normal><size>100 100</size></plane></geometry>
+          <material>
+            <ambient>0.8 0.8 0.8 1</ambient>
+            <diffuse>0.8 0.8 0.8 1</diffuse>
+            <specular>0.8 0.8 0.8 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- ======== Task 1: actor walking CLOCKWISE around a 4 m square at 1 m/s ========
+         Clockwise (viewed from above, z up): +x  ->  -y  ->  -x  ->  +y  (every corner is a RIGHT turn).
+         Speed = side / leg time = 4 m / 4 s = 1 m/s.  Each corner turn takes 0.6 s.
+         Yaw of each leg: 0, -pi/2, -pi, -3pi/2 (written as a continuous, decreasing sequence so every
+         turn is interpolated as a 90 deg RIGHT turn); the actor always FACES its walking direction.
+         To change the speed, change the leg time (e.g. 2 m/s -> 2 s per leg). -->
+    <actor name="actor_walking">
+      <skin>
+        <filename>https://fuel.gazebosim.org/1.0/Mingfei/models/actor/tip/files/meshes/walk.dae</filename>
+        <scale>1.0</scale>
+      </skin>
+      <animation name="walk">
+        <filename>https://fuel.gazebosim.org/1.0/Mingfei/models/actor/tip/files/meshes/walk.dae</filename>
+        <!-- tie the leg animation to the distance travelled, so the feet do not slide -->
+        <interpolate_x>true</interpolate_x>
+      </animation>
+      <script>
+        <loop>true</loop>
+        <delay_start>0.0</delay_start>
+        <auto_start>true</auto_start>
+        <trajectory id="0" type="walk" tension="0.6">
+            <waypoint><time>0.00</time><pose>0 0 1.0 0 0 0.0000</pose></waypoint>
+            <waypoint><time>4.00</time><pose>4 0 1.0 0 0 0.0000</pose></waypoint>
+            <waypoint><time>4.60</time><pose>4 0 1.0 0 0 -1.5708</pose></waypoint>
+            <waypoint><time>8.60</time><pose>4 -4 1.0 0 0 -1.5708</pose></waypoint>
+            <waypoint><time>9.20</time><pose>4 -4 1.0 0 0 -3.1416</pose></waypoint>
+            <waypoint><time>13.20</time><pose>0 -4 1.0 0 0 -3.1416</pose></waypoint>
+            <waypoint><time>13.80</time><pose>0 -4 1.0 0 0 -4.7124</pose></waypoint>
+            <waypoint><time>17.80</time><pose>0 0 1.0 0 0 -4.7124</pose></waypoint>
+            <waypoint><time>18.40</time><pose>0 0 1.0 0 0 -6.2832</pose></waypoint>
+        </trajectory>
+      </script>
+    </actor>
+
+    <!-- Corner markers so the path is easy to see -->
+    <model name="marker_0"><static>true</static><pose>0 0 0.05 0 0 0</pose>
+      <link name="link"><visual name="visual"><geometry><cylinder><radius>0.15</radius><length>0.1</length></cylinder></geometry><material><ambient>1 0.5 0 1</ambient><diffuse>1 0.5 0 1</diffuse><specular>1 0.5 0 1</specular></material></visual></link>
+    </model>
+    <model name="marker_1"><static>true</static><pose>4.0 0 0.05 0 0 0</pose>
+      <link name="link"><visual name="visual"><geometry><cylinder><radius>0.15</radius><length>0.1</length></cylinder></geometry><material><ambient>1 0.5 0 1</ambient><diffuse>1 0.5 0 1</diffuse><specular>1 0.5 0 1</specular></material></visual></link>
+    </model>
+    <model name="marker_2"><static>true</static><pose>4.0 -4.0 0.05 0 0 0</pose>
+      <link name="link"><visual name="visual"><geometry><cylinder><radius>0.15</radius><length>0.1</length></cylinder></geometry><material><ambient>1 0.5 0 1</ambient><diffuse>1 0.5 0 1</diffuse><specular>1 0.5 0 1</specular></material></visual></link>
+    </model>
+    <model name="marker_3"><static>true</static><pose>0 -4.0 0.05 0 0 0</pose>
+      <link name="link"><visual name="visual"><geometry><cylinder><radius>0.15</radius><length>0.1</length></cylinder></geometry><material><ambient>1 0.5 0 1</ambient><diffuse>1 0.5 0 1</diffuse><specular>1 0.5 0 1</specular></material></visual></link>
+    </model>
+  </world>
+</sdf>
